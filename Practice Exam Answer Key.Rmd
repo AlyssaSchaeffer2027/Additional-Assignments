@@ -1,0 +1,353 @@
+---
+title: "Practice Exam Answer Key"
+author: "Alyssa Schaeffer"
+date: "2026-12-14"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+> library(readr)
+> Aggression_2018 <- read_csv("Aggression_2018.csv")
+Rows: 348 Columns: 14                                                                     
+── Column specification ────────────────────────────────────────────────────────────────────
+Delimiter: ","
+chr  (4): Date, Desert, Song, Treatment
+dbl  (9): Subject, Aggression.Pre, Aggression.Post, NumMales, Chips.Pre, Dist.Pre, Flyby...
+time (1): Local.Time
+
+ℹ Use `spec()` to retrieve the full column specification for this data.
+ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+> View(Aggression_2018)
+
+#Viewing the table:
+> aggr <- read.table("C:/Users/Falle/Documents/Aggression_2018.csv", header = TRUE, sep = ",")
+                    #File path
+                    
+> head(aggr)
+
+  Subject Aggression.Pre Aggression.Post          Date Local.Time Desert  Song Treatment
+1      87     -1.0507928       0.5103798  June 8, 2016 6:55:00 AM    CHI PT.14        AB
+2      97     -0.2260228       2.1239051  June 8, 2016 7:12:50 AM    CHI PT.14        AB
+3      99     -1.0813569       0.5068697  June 8, 2016 7:50:00 AM    CHI PT.14        AB
+4     102     -0.2260228       3.0211961  June 8, 2016 8:47:40 AM    CHI PT.14        AB
+5     105     -1.0575849      -0.2056467  June 4, 2016 9:32:00 AM    CHI PT.14        AB
+6     112      0.2828275       0.9517677 June 14, 2016 8:01:00 AM    CHI PT.14        AB
+  NumMales Chips.Pre Dist.Pre Flyby.Pre Songs.Close.Pre Songs.Far.Pre
+1        1         0       24         0               0            15
+2        1         1       24         0               0            11
+3        1         0       24         0               0             6
+4        1         1       24         0               0            11
+5        1         0       24         0               0            13
+6        1         0       16         3               7             8
+
+#Resource Provost used to test assumptions: https://sscc.wisc.edu/sscc/pubs/RegDiag-R/linearity.html
+
+#Testing Model Assumptions
+#Need to make sure: IID, linear, and homoscedaistic. So need to see if models are linear, normal, independently distributed, and have constant variance.
+
+#Scatterplot:
+> plot(aggr)
+
+#Boxplot:
+> boxplot(aggr[,3]~aggr[,4], xlab = aggr[,4], ylab = aggr[,3])
+> boxplot(aggr[,3]~aggr[,5], xlab = aggr[,5], ylab = aggr[,3])
+> boxplot(aggr[,3]~aggr[,6], xlab = aggr[,6], ylab = aggr[,3])
+> boxplot(aggr[,3]~aggr[,7], xlab = aggr[,7], ylab = aggr[,3])
+> boxplot(aggr[,3]~aggr[,8], xlab = aggr[,8], ylab = aggr[,3])
+> boxplot(aggr[,3]~aggr[,10], xlab = aggr[,10], ylab = aggr[,3])
+
+#No data are curved, but some data are not linear. Number of males only has three possible variables, pre-distance is pseudo-continuous. Pre-flybys is also pseudo-continuous. Also variance is definitely not even across the plot but it seems to be because of outliers.
+
+#Models:
+> mod_subject <- lm(aggr[,3]~aggr[,1])
+> mod_aggpre <- lm(aggr[,3]~aggr[,2])
+> mod_nummale <- lm(aggr[,3]~aggr[,9])
+> mod_distpre <- lm(aggr[,3]~aggr[,11])
+> mod_fbpre <- lm(aggr[,3]~aggr[,12])
+> mod_closepre <- lm(aggr[,3]~aggr[,13])
+> mod_farpre <- lm(aggr[,3]~aggr[,14])
+
+#Making the models for the Shapiro Test:
+> mod_date <- aov(aggr[,3]~aggr[,4])
+> mod_time <- aov(aggr[,3]~aggr[,5])
+> mod_des <- aov(aggr[,3]~aggr[,6])
+> mod_song <- aov(aggr[,3]~aggr[,7])
+> mod_treat <- aov(aggr[,3]~aggr[,8])
+> mod_chips <- aov(aggr[,3]~aggr[,10])
+
+#Shapiro Tests:
+> shapiro.test(rstandard(mod_date))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_date)
+W = 0.91017, p-value = 1.555e-13
+
+> shapiro.test(rstandard(mod_time))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_time)
+W = 0.79459, p-value = 7.82e-13
+
+> shapiro.test(rstandard(mod_des))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_des)
+W = 0.81267, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_song))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_song)
+W = 0.96169, p-value = 6.634e-08
+
+> shapiro.test(rstandard(mod_treat))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_treat)
+W = 0.94074, p-value = 1.429e-10
+
+> shapiro.test(rstandard(mod_chips))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_chips)
+W = 0.80145, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_subject))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_subject)
+W = 0.81982, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_aggpre))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_aggpre)
+W = 0.79598, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_nummale))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_nummale)
+W = 0.78816, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_distpre))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_distpre)
+W = 0.81334, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_fbpre))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_fbpre)
+W = 0.8014, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_closepre))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_closepre)
+W = 0.81013, p-value < 2.2e-16
+
+> shapiro.test(rstandard(mod_farpre))
+
+	Shapiro-Wilk normality test
+data:  rstandard(mod_farpre)
+W = 0.80467, p-value < 2.2e-16
+
+#Q-Q Residual Plots to test normality:
+> plot(mod_subject, which = 2)
+
+> plot(mod_aggpre, which = 2)
+
+> plot(mod_farpre, which = 2)
+
+> plot(mod_closepre, which = 2)
+
+> plot(mod_fbpre, which = 2)
+
+> plot(mod_distpre, which = 2)
+
+> plot(mod_nummale, which = 2)
+
+#None of these models are normal, which means we will need a GLM. Probably a Gamma. Also there are some outliers.
+
+#NCV only works for numerical data, it does not work for categorical data. AOV is for categorical data.
+> library(car)
+
+Loading required package: carData
+
+> ncvTest(mod_aggpre)
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 2.809813, Df = 1, p = 0.093689
+
+> ncvTest(mod_closepre)
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 0.1246289, Df = 1, p = 0.72407
+
+> ncvTest(mod_distpre)
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 0.9145486, Df = 1, p = 0.33891
+
+> ncvTest(mod_farpre)
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 0.3133207, Df = 1, p = 0.57565
+
+> ncvTest(mod_fbpre)
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 0.5582028, Df = 1, p = 0.45499
+
+> ncvTest(mod_subject)
+
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 2.949284, Df = 1, p = 0.085916
+
+#Equal variance is true. Removing outliers for this dataset is optional as it does not dramatically change the results.Therefore we should run a generalized linear model, most likely with Gamma (but remember, Gamma requires you to have non-negative values, so we might need to adjust).
+
+#Model Testing:
+#Running a generalized linear model:
+> library(lme4)
+
+Loading required package: Matrix
+Registered S3 method overwritten by 'lme4':
+  method           from
+  na.action.merMod car 
+  
+Warning message:
+package ‘lme4’ was built under R version 4.5.3
+
+#I don't know what she did to prompt this message:
+Registered S3 method overwritten by 'lme4':
+method           from
+na.action.merMod car
+
+> library(AICcmodavg)
+
+Attaching package: ‘AICcmodavg’
+
+The following object is masked from ‘package:lme4’:
+    checkConv
+
+#This is the basic code to make a generalized linear model using the "lme4" and "AICcmodavg" packages:
+glmer_model <- glmer(outcome ~ fixed_effect1 + fixed_effect2 + (1 | random_effect), 
+                     data = your_data, 
+                     family = binomial)
+                     
+#I can't give the exact code she used because I don't want to run through all the possible combinations, but here are the answers she got:
+
+#boundary (singular) fit: see help('isSingular')
+#boundary (singular) fit: see help('isSingular')
+#boundary (singular) fit: see help('isSingular')      #A warning. singular fit means the                                                       model is overfitted. One or more                                                         variance components in the random                                                        effects have been estimated as                                                           zero, or correlations between                                                            random effects are estimated at the                                                       boundary of +1 or -1.
+                                                      #Common causes: too many random                                                          effects, small sample sizes, and                                                         near-zero true variance.
+[1] 934.8822
+[1] 938.3855
+[1] 954.6854
+[1] 952.241
+[1] 942.5561
+[1] 948.5168
+[1] 954.6854
+[1] 937.6072
+[1] 945.2778
+[1] 952.277
+[1] 924.2883
+[1] 954.6854
+[1] 893.9255
+
+#boundary (singular) fit: see help('isSingular')
+#boundary (singular) fit: see help('isSingular')
+[1] 893.9255
+[1] 878.0675
+[1] 886.1002
+[1] 897.9964
+[1] 895.5989
+[1] 885.3743
+[1] 887.5324
+[1] 890.1667
+[1] 882.4463
+[1] 895.4911
+[1] 897.8205
+[1] 897.9964
+
+#boundary (singular) fit: see help('isSingular')
+[1] 878.0675
+[1] 880.146
+[1] 878.9888
+[1] 878.914
+[1] 880.15
+[1] 880.0658
+[1] 879.0949
+[1] 879.5632
+[1] 882.1506
+
+#Final GAMMA GLM plot:
+> glm(formula = Aggression.Post.Pos ~ Treatment + Aggression.Pre, family = Gamma, data = aggr)
+
+#glmer models "Aggression.Post.Pos" and "Treatment" were not made by me. She made them using the glmer code, but did not leave her exact code in the answer key.
+
+#Results of this plot:
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)     1.23648    0.15264   8.101 9.70e-15 ***
+TreatmentAB    -0.35900    0.18966  -1.893 0.059214 .  
+TreatmentD     -0.65251    0.17111  -3.813 0.000163 ***
+TreatmentL     -0.93214    0.15792  -5.902 8.61e-09 ***
+Aggression.Pre -0.14832    0.02565  -5.782 1.66e-08 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+ 
+(Dispersion parameter for Gamma family taken to be 1.170945)
+ 
+   Null deviance: 633.11  on 347  degrees of freedom
+Residual deviance: 524.59  on 343  degrees of freedom
+AIC: 877.82
+ 
+Number of Fisher Scoring iterations: 7
+
+#I'm not really sure what she's doing below, but here is the package she used and her results:
+> library(emmeans)
+
+Welcome to emmeans.
+Caution: You lose important information if you filter this package's results.
+See '? untidy'
+
+contrast estimate     SE  df t.ratio p.value
+N - AB      0.359 0.1900 343   1.893  0.2330
+N - D       0.653 0.1710 343   3.813  0.0009
+N - L       0.932 0.1580 343   5.902 <0.0001
+AB - D      0.294 0.1380 343   2.134  0.1444
+AB - L      0.573 0.1220 343   4.714 <0.0001
+D - L       0.280 0.0896 343   3.120  0.0105
+ 
+Note: contrasts are still on the inverse scale. Consider using
+     regrid() if you want contrasts of back-transformed estimates. 
+P value adjustment: tukey method for comparing a family of 4 estimates
+
+#Explaination of Results:
+#The best model using a bottom-up selection framework, by AICc, is Aggression.Post ~ Aggression.Pre + Treatment. Models that are within a dAICc of 2 add on Desert, Dist.Pre, Songs.Close.Pre, and Songs.Far.Pre, respectively. However, for the sake of this analysis, I only focus on the best model.
+
+#This indicates that the amount of aggression that is observed by the birds after playback is a function of how aggressive they were before the playback and whether or not they heard the local, distant, across-barrier, or null/control treatment.
+
+#The summary shows that the null treatment is not significantly different from the across-barrier treatment but is significantly different from the distant and local treatments. A Tukey’s Honest Significant Differences post hoc analysis shows that across-barrier is also significantly different from local (but not distant), and distant and local are significantly different.
+
+#It also shows that birds that were more aggressive before playback were more aggressive after playback.
+
+#And somehow we have to do ALL THAT in less than two hours (giving us time to format and turn our work in).
